@@ -37,6 +37,11 @@ export function sampleData(now = new Date()) {
     enquiries: [
       { ref: 'DEMO-101', contact: 'Nora Example', job: 'Aluminium hatch frame', notes: 'Confirm opening size and target date.', follow_up: iso(day).slice(0, 10), status: 'New' }
     ],
+    pulse: { pulse: { overall: 'watch', headline: 'Mostly fine, with a few things to watch.', metrics: [
+      { id: 'cash', label: 'Cash', status: 'healthy', value: 'R20,000.00', detail: 'Stays above your R15,000.00 buffer for the next 14 days.', source: 'Sample', as_of: iso(0).slice(0, 10), notes: [] },
+      { id: 'pipeline', label: 'Enquiries', status: 'watch', value: '1 open', detail: '1 follow-up overdue (DEMO-101).', source: 'Sample', as_of: iso(0).slice(0, 10), notes: [] }] },
+      forecast: { from: iso(0).slice(0, 10), to: iso(13 * day).slice(0, 10), days: 14, opening: 20000, opening_as_of: iso(0).slice(0, 10), money_in: 0, money_out: 0, closing: 20000, lowest: { amount: 20000, date: iso(0).slice(0, 10) }, buffer: 15000, below_buffer_from: null, upside: 0, closing_with_upside: 20000, events: [], assumptions: ['Sample data.'], gaps: [] } },
+    alerts: [],
     drafts: [
       { id: 'DRAFT-DEMO-1', kind: 'Quotation', recipient: 'nora@example.invalid', subject: 'Quotation for aluminium hatch frame', price: 'R 2,150.00', review: 'Waiting for review', reviewed_on: '', note: '', body: 'Hi Nora,\n\nThank you for your enquiry. Sample quotation text.\n\nRegards,\nDC Profiling', evidence: 'Sample cost sheet', source: 'DEMO-101' }
     ]
@@ -83,6 +88,8 @@ export class TickerApi {
     if (method === 'GET' && path === 'approvals') return clone(s.approvals.filter(a => a.status === 'pending'));
     if (method === 'GET' && path === 'enquiries') return clone(s.enquiries);
     if (method === 'GET' && path === 'drafts') return clone(s.drafts);
+    if (method === 'GET' && path === 'pulse') return clone(s.pulse);
+    if (method === 'GET' && path === 'alerts') return clone(s.alerts);
     if (method === 'POST' && path === 'enquiries') {
       const enquiry = validateEnquiry(body);
       if (s.enquiries.some(e => e.ref === enquiry.ref)) throw new ApiError('conflict', 'That reference is already in the register.');
@@ -106,6 +113,8 @@ export class TickerApi {
   approvals() { return this.request('GET', 'approvals'); }
   enquiries() { return this.request('GET', 'enquiries'); }
   drafts() { return this.request('GET', 'drafts'); }
+  pulse() { return this.request('GET', 'pulse'); }
+  alerts() { return this.request('GET', 'alerts'); }
   addEnquiry(enquiry) { return this.request('POST', 'enquiries', validateEnquiry(enquiry)); }
   async decide(item, decision) {
     return this.request('POST', `approvals/${encodeURIComponent(item.id)}/decision`, { decision, action_hash: await actionHash(item) });

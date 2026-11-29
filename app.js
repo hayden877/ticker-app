@@ -68,6 +68,51 @@ async function loadToday() {
     $('#read-aloud').hidden = !voiceSupport.speech;
   } catch (e) { fail(e); }
   refreshApprovalCount();
+  loadPulse();
+  loadAlerts();
+}
+
+const money = n => (n < 0 ? '-R' : 'R') + Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const STATUS_WORD = { healthy: 'Healthy', watch: 'Watch', critical: 'Act now', unknown: 'Check data', check: 'Check data' };
+
+async function loadPulse() {
+  try {
+    const { pulse, forecast } = await api.pulse();
+    $('#pulse').hidden = false;
+    const o = $('#pulse-overall'); o.textContent = STATUS_WORD[pulse.overall] || pulse.overall; o.dataset.status = pulse.overall;
+    $('#pulse-headline').textContent = pulse.headline;
+    $('#pulse-list').replaceChildren(...pulse.metrics.map(m => {
+      const li = el('li'); li.dataset.status = m.status;
+      const top = el('div', '', 'row'); top.append(el('strong', `${m.label} · ${m.value}`), el('span', STATUS_WORD[m.status] || m.status, 'pill'));
+      li.append(top, el('p', m.detail));
+      for (const n of m.notes || []) li.append(el('p', n, 'fineprint'));
+      li.append(el('span', `Source: ${m.source}${m.as_of ? ` · as of ${m.as_of}` : ''}`, 'source'));
+      return li;
+    }));
+    const f = forecast;
+    if (f && f.opening != null) {
+      const meta = $('#forecast-meta'); meta.replaceChildren();
+      for (const [k, v] of [['Start', `${money(f.opening)} (bank, ${f.opening_as_of})`], ['Money in', money(f.money_in)], ['Bills out', money(f.money_out)], [`End ${f.to}`, money(f.closing)],
+        ['Lowest', `${money(f.lowest.amount)} on ${f.lowest.date}`], ['Buffer', f.buffer == null ? 'Not set' : money(f.buffer)], ['If overdue invoices are paid', money(f.closing_with_upside)]]) meta.append(el('dt', k), el('dd', v));
+      $('#forecast-events').replaceChildren(...f.events.map(e => el('li', `${e.date}: ${e.amount > 0 ? '+' : ''}${money(e.amount)} ${e.label} (${e.basis}) → ${money(e.balance)}`)));
+      $('#forecast-notes').textContent = [...f.assumptions, ...f.gaps].join(' ');
+      $('#forecast').hidden = false;
+    } else $('#forecast').hidden = true;
+  } catch (e) { $('#pulse').hidden = true; if (e?.kind === 'auth') fail(e); }
+}
+
+async function loadAlerts() {
+  const box = $('#alerts-box');
+  try {
+    const list = await api.alerts();
+    box.hidden = !list.length;
+    box.replaceChildren(...list.slice(0, 6).map(a => {
+      const c = el('article', '', `card alert ${a.level}`);
+      const top = el('div', '', 'row'); top.append(el('strong', a.title), el('span', a.level === 'urgent' ? 'Urgent' : 'Morning summary', 'pill'));
+      c.append(top, el('p', a.detail));
+      return c;
+    }));
+  } catch { box.hidden = true; }
 }
 
 async function refreshApprovalCount() {

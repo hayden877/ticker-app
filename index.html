@@ -36,9 +36,21 @@
         <div><h1 tabindex="-1">Today</h1><p id="today-date"></p></div>
         <button type="button" class="primary" id="read-aloud" aria-pressed="false">Read it to me</button>
       </div>
+      <div id="alerts-box" class="stack alerts" hidden></div>
       <p class="lead" id="today-greeting"></p>
       <ol class="priority-list" id="priorities"></ol>
       <div class="numbers" id="numbers"></div>
+      <section class="card pulse" id="pulse" hidden aria-labelledby="pulse-title">
+        <div class="row"><h2 id="pulse-title">Business pulse</h2><span id="pulse-overall" class="pill"></span></div>
+        <p id="pulse-headline"></p>
+        <ul id="pulse-list" class="pulse-list"></ul>
+        <details id="forecast" class="forecast">
+          <summary>Cash for the next 14 days</summary>
+          <dl class="meta" id="forecast-meta"></dl>
+          <ol id="forecast-events" class="events"></ol>
+          <p class="fineprint" id="forecast-notes"></p>
+        </details>
+      </section>
       <div class="card gaps" id="gaps" hidden><p class="label">CHECK BEFORE RELYING ON THIS</p><ul id="gap-list"></ul></div>
       <p class="fineprint" id="today-source"></p>
     </section>

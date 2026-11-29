@@ -92,3 +92,21 @@ textarea { resize: vertical; }
 
 .draft-body { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .95rem; margin: .5rem 0 0; }
 details summary { cursor: pointer; font-weight: 600; margin-top: .5rem; }
+
+.pulse-list { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; gap: .6rem; }
+.pulse-list li { border: 1px solid var(--line); border-left: 5px solid #9bb3b8; border-radius: .6rem; padding: .6rem .75rem; }
+.pulse-list li p { margin: .25rem 0; }
+[data-status="healthy"] { border-left-color: #2f8a5b !important; }
+[data-status="watch"] { border-left-color: #c58a12 !important; }
+[data-status="critical"] { border-left-color: #b3261e !important; }
+[data-status="unknown"], [data-status="check"] { border-left-color: #6b7c85 !important; }
+.pill[data-status] { border-left: 0 !important; }
+#pulse-overall[data-status="healthy"] { background: #e3f3ea; color: #1f6b43; }
+#pulse-overall[data-status="watch"] { background: #fbf0d9; color: #7a5208; }
+#pulse-overall[data-status="critical"] { background: #fde8e6; color: #8c1d17; }
+#pulse-overall[data-status="check"] { background: #eceff1; color: #37474f; }
+.forecast { margin-top: .8rem; }
+.events { padding-left: 1.2rem; font-size: .9rem; color: var(--muted); }
+.alerts { margin-bottom: 1rem; }
+.alert.urgent { border: 2px solid #b3261e; }
+.alert.routine { border-left: 5px solid #c58a12; }
