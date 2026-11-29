@@ -1,5 +1,6 @@
 import { TickerApi, ApiError, API_VERSION } from './api.js';
 import { voiceSupport, dictate, speak, stopSpeaking, briefingScript } from './voice.js';
+import { createBalance } from './balance.js';
 
 const $ = s => document.querySelector(s);
 const el = (tag, text = '', cls = '') => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
@@ -41,6 +42,7 @@ function show(name, focus = true) {
   if (name === 'approvals') loadApprovals();
   if (name === 'enquiries') loadEnquiries();
   if (name === 'drafts') loadDrafts();
+  if (name === 'settings') renderBalance();
 }
 
 function renderMode() {
@@ -201,6 +203,63 @@ async function loadDrafts() {
     }));
   } catch (e) { fail(e); }
 }
+
+// --- Plan: scenario check (task 46) ---
+const planForm = $('#plan-form');
+const syncPlanKind = () => planForm.querySelectorAll('.job-only').forEach(l => { l.hidden = planForm.elements.kind.value !== 'job'; });
+planForm.elements.kind.addEventListener('change', syncPlanKind); syncPlanKind();
+const VERDICT = { safe: 'Affordable', tight: 'Tight', risky: 'Risky' };
+planForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const plan = Object.fromEntries(new FormData(planForm));
+  if (plan.kind !== 'job') for (const k of ['price', 'deposit_pct', 'deposit_date', 'pay_date']) delete plan[k];
+  const box = $('#plan-result');
+  try {
+    const r = await api.scenario(plan);
+    const c = el('article', '', 'card'); c.dataset.status = { safe: 'healthy', tight: 'watch', risky: 'critical' }[r.verdict];
+    const top = el('div', '', 'row'); top.append(el('h2', r.label), el('span', VERDICT[r.verdict] || r.verdict, 'pill'));
+    c.append(top, el('p', r.summary));
+    const meta = el('dl', '', 'meta');
+    const line = x => `lowest ${money(x.lowest.amount)} on ${x.lowest.date}; ${money(x.closing)} by ${r.to || 'the end'}`;
+    for (const [k, v] of [['Worst case', line(r.cases.worst)], ['Expected', line(r.cases.base)], ['Best case', line(r.cases.best)], ['Your buffer', r.buffer == null ? 'Not set' : money(r.buffer)],
+      ...(r.margin ? [['Margin', `${r.margin.base}% expected, ${r.margin.worst}% if costs overrun (target ${r.margin.target ?? '—'}%)`]] : [])]) meta.append(el('dt', k), el('dd', v));
+    c.append(meta);
+    if (r.alternatives.length) { c.append(el('p', 'OPTIONS', 'label')); const ul = el('ul'); r.alternatives.forEach(a => ul.append(el('li', a))); c.append(ul); }
+    if (r.flags.length) { const ul = el('ul'); r.flags.forEach(a => ul.append(el('li', a))); c.append(el('p', 'CHECK', 'label'), ul); }
+    c.append(el('p', [...r.assumptions, r.note].join(' '), 'fineprint'));
+    box.replaceChildren(c); say('');
+  } catch (e) { fail(e); }
+});
+
+// --- Balance check-in (task 45): phone only, optional ---
+const balance = createBalance(globalThis.localStorage ?? { getItem: () => null, setItem: () => { throw new Error('no storage'); } });
+function renderBalance() {
+  const s = balance.state();
+  $('#balance-off').hidden = s.enabled; $('#balance-on').hidden = !s.enabled;
+  $('#balance-reflect').textContent = balance.reflect(60);
+  $('#balance-list').replaceChildren(...s.entries.map(e => {
+    const li = el('li', '', 'card');
+    li.append(el('strong', `Week of ${e.week}`), el('p', [e.workload, e.hours !== '' ? `${e.hours} hours` : ''].filter(Boolean).join(' · ') || 'Note only'));
+    if (e.note) li.append(el('p', e.note));
+    const del = el('button', 'Delete', 'text-button'); del.type = 'button';
+    del.addEventListener('click', () => { balance.remove(e.id); renderBalance(); say('Deleted.'); });
+    li.append(del); return li;
+  }));
+}
+$('#balance-enable').addEventListener('click', () => { if (!balance.enable()) say('This phone could not save the setting.', true); renderBalance(); });
+$('#balance-off-btn').addEventListener('click', () => {
+  const wipe = confirm('Switch off the check-in. Also delete the notes saved on this phone?');
+  balance.optOut({ deleteNotes: wipe }); renderBalance(); say(wipe ? 'Switched off and notes deleted.' : 'Switched off. Your notes stay on this phone until you delete them.');
+});
+$('#balance-delete-all').addEventListener('click', () => { if (confirm('Delete all Balance notes on this phone?')) { balance.removeAll(); renderBalance(); say('All notes deleted.'); } });
+$('#balance-form').addEventListener('submit', event => {
+  event.preventDefault();
+  try {
+    const f = Object.fromEntries(new FormData(event.target));
+    const saved = balance.add({ ...f, week: localDate() });
+    event.target.reset(); renderBalance(); say(saved ? 'Saved on this phone.' : 'Nothing to save. That\'s fine.');
+  } catch (e) { say(e.message, true); }
+});
 
 // --- Enquiry form with press-to-talk ---
 const form = $('#entry');

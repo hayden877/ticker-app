@@ -90,6 +90,17 @@ export class TickerApi {
     if (method === 'GET' && path === 'drafts') return clone(s.drafts);
     if (method === 'GET' && path === 'pulse') return clone(s.pulse);
     if (method === 'GET' && path === 'alerts') return clone(s.alerts);
+    if (method === 'GET' && path.startsWith('scenario?')) {
+      const q = Object.fromEntries(new URLSearchParams(path.split('?')[1]));
+      const cost = Number(q.cost);
+      if (!(cost > 0)) throw new ApiError('input', 'Enter what it will cost (in rand).');
+      const after = 20000 - cost;
+      const verdict = after < 0 ? 'risky' : after < 15000 ? 'tight' : 'safe';
+      const day0 = this.now().toISOString().slice(0, 10);
+      const c = { closing: after, lowest: { amount: after, date: q.cost_date || day0 }, below_buffer_from: after < 15000 ? (q.cost_date || day0) : null };
+      return { ok: true, label: q.label || 'Sample plan', kind: q.kind, verdict, summary: 'Sample data only.', buffer: 15000, opening: 20000, opening_as_of: day0,
+        cases: { worst: c, base: c, best: c }, margin: null, alternatives: [], flags: [], assumptions: ['Sample data: R20,000 in the bank, nothing else due.'], gaps: [], note: 'Planning only. Nothing has been ordered, committed or sent.' };
+    }
     if (method === 'POST' && path === 'enquiries') {
       const enquiry = validateEnquiry(body);
       if (s.enquiries.some(e => e.ref === enquiry.ref)) throw new ApiError('conflict', 'That reference is already in the register.');
@@ -115,6 +126,11 @@ export class TickerApi {
   drafts() { return this.request('GET', 'drafts'); }
   pulse() { return this.request('GET', 'pulse'); }
   alerts() { return this.request('GET', 'alerts'); }
+  scenario(plan) {
+    const q = new URLSearchParams();
+    for (const k of ['kind', 'label', 'cost', 'price', 'deposit_pct', 'cost_date', 'deposit_date', 'pay_date']) if (plan[k] !== undefined && plan[k] !== '') q.set(k, String(plan[k]).slice(0, 80));
+    return this.request('GET', `scenario?${q.toString()}`);
+  }
   addEnquiry(enquiry) { return this.request('POST', 'enquiries', validateEnquiry(enquiry)); }
   async decide(item, decision) {
     return this.request('POST', `approvals/${encodeURIComponent(item.id)}/decision`, { decision, action_hash: await actionHash(item) });
@@ -126,7 +142,7 @@ export class TickerApi {
 export function liveRoute(method, path, body) {
   const decision = path.match(/^approvals\/([A-Za-z0-9_-]+)\/decision$/);
   if (method === 'POST' && decision) return { path: '/decision', body: { id: decodeURIComponent(decision[1]), ...body } };
-  if (method === 'GET') return { path: `?resource=${encodeURIComponent(path)}` };
+  if (method === 'GET') { const [res, query] = path.split('?'); return { path: `?resource=${encodeURIComponent(res)}${query ? '&' + query : ''}` }; }
   return { path: `/${path}`, body };
 }
 

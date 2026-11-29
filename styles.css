@@ -110,3 +110,6 @@ details summary { cursor: pointer; font-weight: 600; margin-top: .5rem; }
 .alerts { margin-bottom: 1rem; }
 .alert.urgent { border: 2px solid #b3261e; }
 .alert.routine { border-left: 5px solid #c58a12; }
+
+.plain { list-style: none; padding: 0; }
+#plan-result [data-status] { border-left: 5px solid; }

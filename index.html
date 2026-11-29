@@ -25,6 +25,7 @@
       <button type="button" data-page="approvals">Approvals<span id="approval-count" class="tab-count"></span></button>
       <button type="button" data-page="enquiries">Enquiries</button>
       <button type="button" data-page="drafts">Drafts</button>
+      <button type="button" data-page="plan">Plan</button>
       <button type="button" data-page="settings">Settings</button>
     </div>
   </nav>
@@ -93,6 +94,24 @@
       <div id="draft-list" class="stack"></div>
     </section>
 
+    <section id="plan" class="page" hidden>
+      <div class="page-head"><div><h1 tabindex="-1">Plan</h1><p>Check a purchase or a job against your cash before you commit. Planning only: nothing is ordered or sent.</p></div></div>
+      <form class="card entry" id="plan-form" novalidate>
+        <div class="field-grid">
+          <label>What is it?<select name="kind"><option value="job">A job for a customer</option><option value="purchase">A purchase (tools, stock, vehicle)</option></select></label>
+          <label>Name<input name="label" maxlength="80" placeholder="e.g. Boat rail order"></label>
+          <label>It will cost (R)<input name="cost" type="number" inputmode="decimal" min="0" step="0.01" required></label>
+          <label>Paid on<input name="cost_date" type="date"></label>
+          <label class="job-only">Selling price (R)<input name="price" type="number" inputmode="decimal" min="0" step="0.01"></label>
+          <label class="job-only">Deposit %<input name="deposit_pct" type="number" inputmode="numeric" min="0" max="100" step="5" placeholder="0"></label>
+          <label class="job-only">Deposit received on<input name="deposit_date" type="date"></label>
+          <label class="job-only">Balance paid on<input name="pay_date" type="date"></label>
+        </div>
+        <div class="buttons"><button type="submit" class="primary">Check it</button></div>
+      </form>
+      <div id="plan-result" class="stack"></div>
+    </section>
+
     <section id="settings" class="page" hidden>
       <div class="page-head"><div><h1 tabindex="-1">Settings</h1><p>Connect this phone to your Ticker.</p></div></div>
       <form class="card" id="connect" novalidate>
@@ -105,6 +124,22 @@
           <button type="button" class="secondary" id="use-sample">Use sample data</button>
         </div>
       </form>
+      <section class="card" id="balance" aria-labelledby="balance-title">
+        <p class="label" id="balance-title">BALANCE CHECK-IN (OPTIONAL)</p>
+        <p>A short weekly note on how the workload feels. It stays on this phone only: it is never sent to Ticker, never scored and never used in briefings, coaching or reports.</p>
+        <div id="balance-off"><button type="button" class="secondary" id="balance-enable">Switch on</button></div>
+        <div id="balance-on" hidden>
+          <form id="balance-form" novalidate>
+            <label>How did the workload feel this week?<select name="workload"><option value="">Skip</option><option>Light</option><option>About right</option><option>Heavy</option><option>Too much</option></select></label>
+            <label>Roughly how many hours?<input name="hours" type="number" inputmode="numeric" min="0" max="120" placeholder="Skip"></label>
+            <label>Anything you want to remember? (private)<textarea name="note" rows="2" maxlength="500"></textarea></label>
+            <div class="buttons"><button type="submit" class="primary">Save this week</button></div>
+          </form>
+          <p class="fineprint" id="balance-reflect"></p>
+          <ul id="balance-list" class="stack plain"></ul>
+          <div class="buttons"><button type="button" class="text-button" id="balance-delete-all">Delete all notes</button><button type="button" class="text-button" id="balance-off-btn">Switch off</button></div>
+        </div>
+      </section>
       <div class="card"><p class="label">ABOUT</p><p>Ticker v0.1 trial · API <span id="api-version"></span> · <span id="voice-support"></span></p></div>
     </section>
   </main>
