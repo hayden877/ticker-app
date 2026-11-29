@@ -36,6 +36,9 @@ export function sampleData(now = new Date()) {
     ],
     enquiries: [
       { ref: 'DEMO-101', contact: 'Nora Example', job: 'Aluminium hatch frame', notes: 'Confirm opening size and target date.', follow_up: iso(day).slice(0, 10), status: 'New' }
+    ],
+    drafts: [
+      { id: 'DRAFT-DEMO-1', kind: 'Quotation', recipient: 'nora@example.invalid', subject: 'Quotation for aluminium hatch frame', price: 'R 2,150.00', review: 'Waiting for review', reviewed_on: '', note: '', body: 'Hi Nora,\n\nThank you for your enquiry. Sample quotation text.\n\nRegards,\nDC Profiling', evidence: 'Sample cost sheet', source: 'DEMO-101' }
     ]
   };
 }
@@ -79,6 +82,7 @@ export class TickerApi {
     if (method === 'GET' && path === 'today') return clone({ business: s.business, ...s.today });
     if (method === 'GET' && path === 'approvals') return clone(s.approvals.filter(a => a.status === 'pending'));
     if (method === 'GET' && path === 'enquiries') return clone(s.enquiries);
+    if (method === 'GET' && path === 'drafts') return clone(s.drafts);
     if (method === 'POST' && path === 'enquiries') {
       const enquiry = validateEnquiry(body);
       if (s.enquiries.some(e => e.ref === enquiry.ref)) throw new ApiError('conflict', 'That reference is already in the register.');
@@ -101,6 +105,7 @@ export class TickerApi {
   today() { return this.request('GET', 'today'); }
   approvals() { return this.request('GET', 'approvals'); }
   enquiries() { return this.request('GET', 'enquiries'); }
+  drafts() { return this.request('GET', 'drafts'); }
   addEnquiry(enquiry) { return this.request('POST', 'enquiries', validateEnquiry(enquiry)); }
   async decide(item, decision) {
     return this.request('POST', `approvals/${encodeURIComponent(item.id)}/decision`, { decision, action_hash: await actionHash(item) });

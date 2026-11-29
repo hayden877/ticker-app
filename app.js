@@ -40,6 +40,7 @@ function show(name, focus = true) {
   if (focus) $(`#${name} h1`)?.focus();
   if (name === 'approvals') loadApprovals();
   if (name === 'enquiries') loadEnquiries();
+  if (name === 'drafts') loadDrafts();
 }
 
 function renderMode() {
@@ -125,6 +126,32 @@ async function loadEnquiries() {
       const top = el('div', '', 'row'); top.append(el('h2', e.job), el('span', e.status, 'pill'));
       c.append(top, el('p', `${e.contact} · ${e.ref} · follow up ${e.follow_up}`));
       if (e.notes) c.append(el('p', e.notes));
+      return c;
+    }));
+  } catch (e) { fail(e); }
+}
+
+async function loadDrafts() {
+  const box = $('#draft-list');
+  try {
+    const list = await api.drafts();
+    if (!list.length) { box.replaceChildren(el('p', 'No drafts yet.', 'card empty')); return; }
+    box.replaceChildren(...list.map(d => {
+      const c = el('article', '', 'card');
+      const top = el('div', '', 'row'); top.append(el('h2', d.subject || d.id), el('span', d.review || 'Not reviewed', 'pill'));
+      c.append(top);
+      const meta = el('dl', '', 'meta');
+      for (const [k, v] of [['Type', d.kind], ['To', d.recipient], ['Price', d.price], ['Reviewed', [d.reviewed_on, d.note].filter(Boolean).join(' · ')], ['Based on', d.evidence]]) if (v) meta.append(el('dt', k), el('dd', v));
+      c.append(meta);
+      const body = el('details'); body.append(el('summary', 'Show the draft'), el('pre', d.body, 'draft-body'));
+      c.append(body);
+      const row = el('div', '', 'buttons');
+      const copy = el('button', 'Copy text', 'secondary'); copy.type = 'button';
+      copy.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(`${d.subject}\n\n${d.body}`); say('Copied. Paste it into your email to send it yourself.'); }
+        catch { say('Could not copy. Open the draft and select the text instead.', true); }
+      });
+      row.append(copy); c.append(row);
       return c;
     }));
   } catch (e) { fail(e); }

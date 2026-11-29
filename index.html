@@ -24,6 +24,7 @@
       <button type="button" data-page="today" aria-current="page">Today</button>
       <button type="button" data-page="approvals">Approvals<span id="approval-count" class="tab-count"></span></button>
       <button type="button" data-page="enquiries">Enquiries</button>
+      <button type="button" data-page="drafts">Drafts</button>
       <button type="button" data-page="settings">Settings</button>
     </div>
   </nav>
@@ -73,6 +74,11 @@
         </div>
       </form>
       <div id="enquiry-list" class="stack"></div>
+    </section>
+
+    <section id="drafts" class="page" hidden>
+      <div class="page-head"><div><h1 tabindex="-1">Drafts</h1><p>RFQs and quotations Ticker prepared from your records. Ticker never sends these. Copy one to send it yourself.</p></div></div>
+      <div id="draft-list" class="stack"></div>
     </section>
 
     <section id="settings" class="page" hidden>

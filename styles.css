@@ -89,3 +89,6 @@ textarea { resize: vertical; }
   .tagline { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .mic[aria-pressed="true"] { animation: none; } }
+
+.draft-body { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .95rem; margin: .5rem 0 0; }
+details summary { cursor: pointer; font-weight: 600; margin-top: .5rem; }
