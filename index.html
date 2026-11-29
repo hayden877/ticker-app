@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#122a32">
+  <meta name="description" content="Ticker – your business partner. Owner-only phone app.">
+  <title>Ticker</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap brand-row">
+      <div><span class="brand">TICKER</span><span class="tagline">You master your trade. We'll help with the business.</span></div>
+      <span class="mode" id="mode-badge">Sample data</span>
+    </div>
+  </header>
+  <nav class="tabs" aria-label="App sections">
+    <div class="wrap tab-row">
+      <button type="button" data-page="today" aria-current="page">Today</button>
+      <button type="button" data-page="approvals">Approvals<span id="approval-count" class="tab-count"></span></button>
+      <button type="button" data-page="enquiries">Enquiries</button>
+      <button type="button" data-page="settings">Settings</button>
+    </div>
+  </nav>
+  <main class="wrap">
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+
+    <section id="today" class="page">
+      <div class="page-head">
+        <div><h1 tabindex="-1">Today</h1><p id="today-date"></p></div>
+        <button type="button" class="primary" id="read-aloud" aria-pressed="false">Read it to me</button>
+      </div>
+      <p class="lead" id="today-greeting"></p>
+      <ol class="priority-list" id="priorities"></ol>
+      <div class="numbers" id="numbers"></div>
+      <div class="card gaps" id="gaps" hidden><p class="label">CHECK BEFORE RELYING ON THIS</p><ul id="gap-list"></ul></div>
+      <p class="fineprint" id="today-source"></p>
+    </section>
+
+    <section id="approvals" class="page" hidden>
+      <div class="page-head"><div><h1 tabindex="-1">Approvals</h1><p>Nothing is sent until you approve it. In this trial, approvals are recorded but not sent.</p></div></div>
+      <div id="approval-list" class="stack"></div>
+    </section>
+
+    <section id="enquiries" class="page" hidden>
+      <div class="page-head">
+        <div><h1 tabindex="-1">Enquiries</h1><p>Capture a job by voice or keyboard.</p></div>
+        <button type="button" class="primary" id="new-enquiry">New enquiry</button>
+      </div>
+      <form class="card entry" id="entry" hidden novalidate>
+        <div class="field-grid">
+          <label>Contact<input name="contact" required maxlength="70" autocomplete="off"></label>
+          <label>Job reference<input name="ref" required maxlength="30" autocapitalize="characters" spellcheck="false" placeholder="JOB-102"></label>
+          <label class="full">Job<input name="job" required maxlength="95" autocomplete="off"></label>
+          <div class="full">
+            <label for="notes">Notes</label>
+            <div class="voice-row">
+              <textarea id="notes" name="notes" rows="3" maxlength="400"></textarea>
+              <button type="button" class="mic" id="mic" aria-pressed="false" aria-label="Dictate notes">🎙</button>
+            </div>
+            <p class="fineprint" id="mic-state">Tap the microphone and speak. Check the words before saving.</p>
+          </div>
+          <label>Follow-up date<input name="follow_up" type="date" required></label>
+        </div>
+        <div class="buttons">
+          <button type="submit" class="primary">Save enquiry</button>
+          <button type="button" class="text-button" id="cancel-entry">Cancel</button>
+        </div>
+      </form>
+      <div id="enquiry-list" class="stack"></div>
+    </section>
+
+    <section id="settings" class="page" hidden>
+      <div class="page-head"><div><h1 tabindex="-1">Settings</h1><p>Connect this phone to your Ticker.</p></div></div>
+      <form class="card" id="connect" novalidate>
+        <p class="label">CONNECTION</p>
+        <label>Ticker address<input name="baseUrl" type="url" inputmode="url" placeholder="https://your-ticker.example" autocomplete="off"></label>
+        <label>Device key<input name="deviceToken" type="password" autocomplete="off" placeholder="Paste the key Ticker gave this phone"></label>
+        <p class="fineprint">The key stays on this phone. Anyone with this unlocked phone can use Ticker, so keep a screen lock on. You can cancel a lost phone's key from Ticker.</p>
+        <div class="buttons">
+          <button type="submit" class="primary">Connect</button>
+          <button type="button" class="secondary" id="use-sample">Use sample data</button>
+        </div>
+      </form>
+      <div class="card"><p class="label">ABOUT</p><p>Ticker v0.1 trial · API <span id="api-version"></span> · <span id="voice-support"></span></p></div>
+    </section>
+  </main>
+</body>
+</html>

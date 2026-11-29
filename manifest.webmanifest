@@ -1,0 +1,11 @@
+{
+  "name": "Ticker",
+  "short_name": "Ticker",
+  "description": "Ticker – your business partner. Owner-only phone app.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f7f7",
+  "theme_color": "#122a32",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
